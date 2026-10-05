@@ -8,6 +8,8 @@
 	<array>
 		<string>/Users/rgant/bin/apod_downloader.py</string>
 	</array>
+	<key>StandardErrorPath</key>
+	<string>/Users/rgant/Library/Logs/apod_downloader.log</string>
 	<key>StartCalendarInterval</key>
 	<dict>
 		<key>Hour</key>

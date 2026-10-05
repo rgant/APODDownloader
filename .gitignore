@@ -55,3 +55,11 @@ docs/_build/
 
 # PyBuilder
 target/
+
+# uv and linters
+.venv/
+.mypy_cache/
+.ruff_cache/
+
+# macOS
+.DS_Store

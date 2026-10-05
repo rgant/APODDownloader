@@ -1,46 +1,44 @@
 # APOD Downloader
 
-Download the Astronomy Picture of the Day every day, keeping only the most
-recent 100 images. For use in a screensaver and wallpaper folder.
+Download the Astronomy Picture of the Day every day, and keep only the images
+from the last 100 days. The images go into a folder for a screensaver and wallpaper.
 
-## Setup
+The script gets each image through the `science.nasa.gov` WordPress REST API.
+It uses only the standard library, so the system `/usr/bin/python3` runs it.
 
-`pylint` is configured to run spell checking in addition to linting. This requires
-setting up `enchant`.
+## Install
 
-Install enchant and `pyenv` (on MacOS):
+1. Copy `apod_downloader.py` to `~/bin/`.
+2. Make sure that `FILE_BASE` in the script names your image folder.
+3. Copy `Library/LaunchAgents/name.robgant.apod_downloader.plist` to `~/Library/LaunchAgents/`.
+4. Load the agent:
 
 ```sh
-brew install enchant pyenv
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/name.robgant.apod_downloader.plist
 ```
 
-Follow instructions for [setting up `pyenv` shell](https://github.com/pyenv/pyenv#set-up-your-shell-environment-for-pyenv).
-You need to open a new shell after your `.bash_profile` (or whatever) changes.
+The script writes its log to `~/Library/Logs/apod_downloader.log`.
 
-> Note: For Silicon Macs: include `export PYENCHANT_LIBRARY_PATH=/opt/homebrew/lib/libenchant-2.2.dylib`
-> in your `.bash_profile` (or whatever) file to make sure that `pylint` works properly.
-> Without it you would encounter a `pylint` error:
-> `argument --spelling-dict: invalid choice: 'en_US' (choose from '')`.
+## Lint
 
-Setup python:
+The `pylint` configuration includes a spell check, which needs `enchant`:
 
 ```sh
-pyenv install 3.12
+brew install enchant
 ```
 
-Setup `pipenv`:
+On an Apple silicon Mac, set the library path, or `pylint` fails with
+`argument --spelling-dict: invalid choice: 'en_US' (choose from '')`:
 
 ```sh
-pip install --user pipenv
+export PYENCHANT_LIBRARY_PATH=/opt/homebrew/lib/libenchant-2.2.dylib
 ```
 
-> Note: If you have `PIP_REQUIRE_VIRTUALENV` then you will want to set this to
-> false for this install to be outside of virtual environments.
-
-Update your PATH to include `~/.local/bin` as per [documentation](https://pipenv.pypa.io/en/latest/installation/#preferred-installation-of-pipenv).
-
-Sync dependencies:
+Install the linters with [uv](https://docs.astral.sh/uv/), then run them:
 
 ```sh
-pipenv sync --dev
+uv sync
+uv run pylint apod_downloader.py
+uv run ruff check apod_downloader.py
+uv run mypy apod_downloader.py
 ```

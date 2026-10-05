@@ -1,0 +1,23 @@
+[project]
+name = "apoddownloader"
+version = "0.1.0"
+description = "Download the NASA Astronomy Picture of the Day and keep the images from the last 100 days."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "J Rob Gant", email = "rgant@alum.wpi.edu" }]
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/rgant/APODDownloader"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.19.1",
+    "pylint[spelling]>=3.3.9",
+    "ruff>=0.16.10",
+]
+
+[tool.mypy]
+strict = true
