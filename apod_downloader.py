@@ -31,43 +31,27 @@ def cleanup_old_files() -> datetime.date:
 
     os.makedirs(FILE_BASE, exist_ok=True)
 
-    # Get a list of the currently downloaded APODs
-    file_list = os.listdir(FILE_BASE)
-
     cutoff_date = TODAY - CHNG_DELTA * 100
-    cutoff_str = cutoff_date.strftime('%Y%m%d')
+    most_recent = cutoff_date
 
-    # date string of the most recently downloaded file
-    most_recent = ''
+    # Only regular files with a valid YYYYMMDD- prefix count as downloaded images.
+    name_regex = re.compile(r'^(\d{4})(\d{2})(\d{2})-')
+    with os.scandir(FILE_BASE) as files:
+        for entry in files:
+            name_match = name_regex.match(entry.name)
+            if not name_match or not entry.is_file(follow_symlinks=False):
+                continue
+            try:
+                file_date = datetime.date.fromisoformat('-'.join(name_match.groups()))
+            except ValueError:
+                continue
 
-    # APOD files are named `YYYYMMDD-...`; anything else in the directory (e.g. a
-    # macOS .DS_Store) is ignored so it is never deleted or misread as a date.
-    name_regex = re.compile(r'^(\d{8})-')
+            if file_date < cutoff_date:
+                os.remove(entry.path)
+            elif file_date > most_recent:
+                most_recent = file_date
 
-    for filename in file_list:
-        name_match = name_regex.match(filename)
-        if not name_match:
-            continue
-        f_date = name_match.group(1)
-
-        # if this file is older than the cut off date, delete it
-        # integer comparison works for sortable YYYYMMDD date strings.
-        if f_date < cutoff_str:
-            os.remove(os.path.join(FILE_BASE, filename))
-
-        # find the most recent APOD date
-        if f_date > most_recent and f_date > cutoff_str:
-            most_recent = f_date
-
-    # Convert the most recent APOD file date to a `datetime` object
-    if most_recent:
-        curr_date = datetime.date(
-            int(most_recent[0:4]), int(most_recent[4:6]), int(most_recent[6:8])
-        )
-    else:
-        curr_date = cutoff_date
-
-    return curr_date
+    return most_recent
 
 
 class Article(NamedTuple):
